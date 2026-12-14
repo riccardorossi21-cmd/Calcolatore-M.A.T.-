@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TPSEE - Calcolatore Motore Asincrono Trifase (M.A.T.)</title>
+    <!-- Favicon / Icona PWA -->
+    <link rel="icon" type="image/png" href="icona.png">
+    <link rel="apple-touch-icon" href="icona.png">
+    <!-- PWA Web App Manifest (generato dinamicamente via Data URI in JS) -->
+    <link rel="manifest" id="manifest-placeholder">
+    
+    <style>
+        /* ==========================================================================
+           RESET & VARIABILI DI DESIGN (Vivace, Moderno, Professionale per Scuola)
+           ========================================================================== */
+        :root {
+            --primary: #4F46E5;       /* Indaco brillante */
+            --primary-accent: #2563EB;/* Blu vivace per highlight */
+            --bg-color: #F0F5FF;      /* Sfondo azzurro/grigio luminoso */
+            --card-bg: #FFFFFF;       /* Sfondo schede bianco */
+            --text-main: #0F172A;     /* Testo scuro ad alto contrasto */
+            --text-muted: #475569;    /* Testo secondario */
+            --border-color: #CBD5E1;  /* Bordi ben definiti */
+            --input-bg: #F8FAFC;      /* Sfondo campi input */
+            --accent-green: #059669;  /* Verde Smeraldo brillante per risultati */
+            --accent-green-bg: #ECFDF5;/* Sfondo verde chiaro per card salienti */
+            --accent-purple: #7C3AED; /* Viola elettrico per header card */
+            --radius: 14px;
+            --shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.08), 0 4px 6px -2px rgba(0, 0, 0, 0.04);
+            --font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: var(--font-family);
+            background: linear-gradient(135deg, #EEF2FF 0%, #E0E7FF 100%);
+            color: var(--text-main);
+            line-height: 1.5;
+            padding: 1.5rem 1rem;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        /* Container Principale Layout Centrato */
+        .app-container {
+            width: 100%;
+            max-width: 960px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        /* Header Essenziale e Vivace */
+        header {
+            background: linear-gradient(90deg, #1E1B4B 0%, #4338CA 100%);
+            color: #FFFFFF;
+            padding: 1.25rem 1.75rem;
+            border-radius: var(--radius);
+            box-shadow: 0 10px 20px -5px rgba(67, 56, 202, 0.4);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+
+        header h1 {
+            font-size: 1.35rem;
+            font-weight: 800;
+            color: #FFFFFF;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            letter-spacing: 0.5px;
+        }
+
+        header .subtitle {
+            font-size: 0.875rem;
+            color: #C7D2FE;
+            font-weight: 500;
+        }
+
+        /* Layout Principale a due Colonne (Desktop/LIM) */
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+        }
+
+        @media (max-width: 768px) {
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Stile Schede */
+        .card {
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            padding: 1.5rem;
+            box-shadow: var(--shadow);
+            border: 1px solid rgba(226, 232, 240, 0.8);
+        }
+
+        .card-header {
+            border-bottom: 3px solid #EEF2FF;
+            padding-bottom: 0.75rem;
+            margin-bottom: 1.25rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .card-title {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--primary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .results-header .card-title {
+            color: var(--accent-purple);
+        }
+
+        /* Form di Input (Dati Targa) */
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        @media (max-width: 480px) {
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.35rem;
+        }
+
+        .form-group.full-width {
+            grid-column: 1 / -1;
+        }
+
+        label {
+            font-size: 0.825rem;
+            font-weight: 700;
+            color: var(--text-muted);
+        }
+
+        .input-wrapper {
+            display: flex;
+            align-items: center;
+            background: var(--input-bg);
+            border: 2px solid #CBD5E1;
+            border-radius: 10px;
+            overflow: hidden;
+            transition: all 0.2s ease;
+        }
+
+        .input-wrapper:focus-within {
+            border-color: var(--primary-accent);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.2);
+            background: #FFFFFF;
+        }
+
+        input[type="number"], select {
+            width: 100%;
+            padding: 0.6rem 0.75rem;
+            border: none;
+            background: transparent;
+            font-size: 1rem;
+            font-weight: 700;
+            color: var(--text-main);
+            outline: none;
+        }
+
+        .unit {
+            padding-right: 0.75rem;
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: #64748B;
+            white-space: nowrap;
+        }
+
+        /* Pulsante Preset Rapidi */
+        .presets-container {
+            margin-top: 1.2rem;
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .preset-btn {
+            background: #EFF6FF;
+            border: 1px solid #BFDBFE;
+            padding: 0.45rem 0.85rem;
+            border-radius: 8px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: var(--primary-accent);
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .preset-btn:hover {
+            background: #2563EB;
+            color: #FFFFFF;
+            border-color: #2563EB;
+            transform: translateY(-1px);
+        }
+
+        /* Scheda Risultati Calcolati */
+        .results-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 0.85rem;
+        }
+
+        .result-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.85rem 1rem;
+            background: #F8FAFC;
+            border-radius: 10px;
+            border-left: 5px solid var(--primary-accent);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+        }
+
+        .result-item.highlight {
+            border-left-color: var(--accent-green);
+            background: var(--accent-green-bg);
+        }
+
+        .result-item.purple-highlight {
+            border-left-color: var(--accent-purple);
+            background: #F5F3FF;
+        }
+
+        .result-label {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .result-name {
+            font-size: 0.9rem;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        .result-symbol {
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--text-muted);
+        }
+
+        .result-value {
+            font-size: 1.25rem;
+            font-weight: 800;
+            color: var(--primary);
+            font-family: monospace;
+        }
+
+        .result-item.highlight .result-value {
+            color: var(--accent-green);
+        }
+
+        .result-item.purple-highlight .result-value {
+            color: var(--accent-purple);
+        }
+
+        /* Avvisi / Errori di Validazione */
+        .alert {
+            padding: 0.75rem 1rem;
+            background: #FEF2F2;
+            border: 2px solid #EF4444;
+            color: #991B1B;
+            border-radius: 10px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            display: none;
+            margin-bottom: 1rem;
+        }
+
+        /* Footer essenziale */
+        footer {
+            margin-top: auto;
+            padding: 1rem 0;
+            text-align: center;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: #475569;
+        }
+
+        /* PWA Install Banner Minimal */
+        #pwa-install-btn {
+            display: none;
+            background: #10B981;
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.15);
+            transition: transform 0.2s;
+        }
+
+        #pwa-install-btn:hover {
+            transform: scale(1.05);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+        <!-- Header Didattico -->
+        <header>
+            <div>
+                <h1>⚡ M.A.T. Calculator</h1>
+                <div class="subtitle">TPSEE - Indirizzo Elettrotecnica ed Elettronica</div>
+            </div>
+            <button id="pwa-install-btn">📲 Installa App</button>
+        </header>
+
+        <!-- Sezione Avviso Errori Input -->
+        <div id="error-alert" class="alert">
+            ⚠️ Si prega di verificare i dati inseriti: la velocità nominale (n) non può superare o eguagliare la velocità di sincronismo (n₀).
+        </div>
+
+        <!-- Contenuto Principale: 2 Colonne -->
+        <main class="main-grid">
+            
+            <!-- COLONNA 1: DATI TARGA (INPUT) -->
+            <section class="card">
+                <div class="card-header">
+                    <span class="card-title">Dati di Targa (Input)</span>
+                </div>
+                
+                <form id="mat-form" onsubmit="return false;">
+                    <div class="form-grid">
+                        
+                        <!-- Potenza Meccanica Resa (Pn) -->
+                        <div class="form-group">
+                            <label for="Pn">Potenza Nominale (P<sub>n</sub>)</label>
+                            <div class="input-wrapper">
+                                <input type="number" id="Pn" value="4" step="0.1" min="0.1" required>
+                                <span class="unit">kW</span>
+                            </div>
+                        </div>
+
+                        <!-- Tensione Nominale di Linea (Vn) -->
+                        <div class="form-group">
+                            <label for="Vn">Tensione Linea (V<sub>n</sub>)</label>
+                            <div class="input-wrapper">
+                                <input type="number" id="Vn" value="400" step="1" min="1" required>
+                                <span class="unit">V</span>
+                            </div>
+                        </div>
+
+                        <!-- Frequenza (f) -->
+                        <div class="form-group">
+                            <label for="freq">Frequenza (f)</label>
+                            <div class="input-wrapper">
+                                <input type="number" id="freq" value="50" step="1" min="1" required>
+                                <span class="unit">Hz</span>
+                            </div>
+                        </div>
+
+                        <!-- Coppie di Poli (p) -->
+                        <div class="form-group">
+                            <label for="p">Poli / Coppie (p)</label>
+                            <div class="input-wrapper">
+                                <select id="p" required>
+                                    <option value="1">2 Poli (p = 1)</option>
+                                    <option value="2" selected>4 Poli (p = 2)</option>
+                                    <option value="3">6 Poli (p = 3)</option>
+                                    <option value="4">8 Poli (p = 4)</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Velocità Nominale (n) -->
+                        <div class="form-group">
+                            <label for="n">Velocità Nom. (n)</label>
+                            <div class="input-wrapper">
+                                <input type="number" id="n" value="1440" step="1" min="1" required>
+                                <span class="unit">g/min</span>
+                            </div>
+                        </div>
+
+                        <!-- Rendimento (eta) -->
+                        <div class="form-group">
+                            <label for="eta">Rendimento (η)</label>
+                            <div class="input-wrapper">
+                                <input type="number" id="eta" value="0.85" step="0.01" min="0.1" max="1" required>
+                                <span class="unit">-</span>
+                            </div>
+                        </div>
+
+                        <!-- Fattore di Potenza (cosfi) -->
+                        <div class="form-group full-width">
+                            <label for="cosfi">Fattore di Potenza (cos φ)</label>
+                            <div class="input-wrapper">
+                                <input type="number" id="cosfi" value="0.82" step="0.01" min="0.1" max="1" required>
+                                <span class="unit">-</span>
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <!-- Preset Utili Didattici -->
+                    <div class="presets-container">
+                        <span style="font-size:0.75rem; font-weight:700; color:var(--text-muted);">PRESET TARGA:</span>
+                        <button type="button" class="preset-btn" onclick="applyPreset(1.5, 400, 50, 2, 1420, 0.81, 0.78)">1.5 kW (4P)</button>
+                        <button type="button" class="preset-btn" onclick="applyPreset(4, 400, 50, 2, 1440, 0.85, 0.82)">4 kW (4P)</button>
+                        <button type="button" class="preset-btn" onclick="applyPreset(11, 400, 50, 1, 2910, 0.89, 0.88)">11 kW (2P)</button>
+                    </div>
+                </form>
+            </section>
+
+            <!-- COLONNA 2: PARAMETRI CALCOLATI (OUTPUT) -->
+            <section class="card">
+                <div class="card-header results-header">
+                    <span class="card-title">Parametri Calcolati</span>
+                </div>
+
+                <div class="results-grid">
+                    
+                    <!-- Velocità di Sincronismo (n0) -->
+                    <div class="result-item purple-highlight">
+                        <div class="result-label">
+                            <span class="result-name">Velocità Sincronismo</span>
+                            <span class="result-symbol">n₀ = (60 · f) / p</span>
+                        </div>
+                        <div class="result-value" id="res-n0">1500 <span style="font-size:0.8rem">g/min</span></div>
+                    </div>
+
+                    <!-- Scorrimento Percentuale (s) -->
+                    <div class="result-item highlight">
+                        <div class="result-label">
+                            <span class="result-name">Scorrimento</span>
+                            <span class="result-symbol">s = [(n₀ - n) / n₀] · 100</span>
+                        </div>
+                        <div class="result-value" id="res-s">4.00 <span style="font-size:0.8rem">%</span></div>
+                    </div>
+
+                    <!-- Potenza Elettrica Assorbita (P1) -->
+                    <div class="result-item">
+                        <div class="result-label">
+                            <span class="result-name">Potenza Assorbita</span>
+                            <span class="result-symbol">P₁ = Pₙ / η</span>
+                        </div>
+                        <div class="result-value" id="res-P1">4.71 <span style="font-size:0.8rem">kW</span></div>
+                    </div>
+
+                    <!-- Corrente Nominale (In) -->
+                    <div class="result-item highlight">
+                        <div class="result-label">
+                            <span class="result-name">Corrente Nominale</span>
+                            <span class="result-symbol">Iₙ = P₁ / (√3 · Vₙ · cos φ)</span>
+                        </div>
+                        <div class="result-value" id="res-In">8.28 <span style="font-size:0.8rem">A</span></div>
+                    </div>
+
+                    <!-- Coppia Nominale Resa (Cn) -->
+                    <div class="result-item purple-highlight">
+                        <div class="result-label">
+                            <span class="result-name">Coppia Nominale</span>
+                            <span class="result-symbol">Cₙ = (9550 · Pₙ) / n</span>
+                        </div>
+                        <div class="result-value" id="res-Cn">26.53 <span style="font-size:0.8rem">Nm</span></div>
+                    </div>
+
+                </div>
+            </section>
+
+        </main>
+
+        <!-- Footer minimale -->
+        <footer>
+            Didattica TPSEE • Motore Asincrono Trifase • Strumento Web Offline per la Classe
+        </footer>
+    </div>
+
+    <!-- LOGICA JAVASCRIPT (CALCOLI E PWA) -->
+    <script>
+        /* ==========================================================================
+           1. LOGICA DI CALCOLO ELETTROTECNICO (TPSEE)
+           ========================================================================== */
+        
+        // Elementi DOM Input
+        const inputPn = document.getElementById('Pn');
+        const inputVn = document.getElementById('Vn');
+        const inputFreq = document.getElementById('freq');
+        const selectP = document.getElementById('p');
+        const inputN = document.getElementById('n');
+        const inputEta = document.getElementById('eta');
+        const inputCosfi = document.getElementById('cosfi');
+        const errorAlert = document.getElementById('error-alert');
+
+        // Elementi DOM Output
+        const resN0 = document.getElementById('res-n0');
+        const resS = document.getElementById('res-s');
+        const resP1 = document.getElementById('res-P1');
+        const resIn = document.getElementById('res-In');
+        const resCn = document.getElementById('res-Cn');
+
+        // Funzione Principale di Calcolo
+        function calculateMAT() {
+            // Estrazione e conversione dati di input
+            const Pn_kW = parseFloat(inputPn.value);
+            const Vn = parseFloat(inputVn.value);
+            const freq = parseFloat(inputFreq.value);
+            const p = parseInt(selectP.value);
+            const n = parseFloat(inputN.value);
+            const eta = parseFloat(inputEta.value);
+            const cosfi = parseFloat(inputCosfi.value);
+
+            // Validazione Basilare
+            if (isNaN(Pn_kW) || isNaN(Vn) || isNaN(freq) || isNaN(n) || isNaN(eta) || isNaN(cosfi) || eta <= 0 || cosfi <= 0) {
+                return;
+            }
+
+            // 1. Velocità di sincronismo n0 (g/min)
+            const n0 = (60 * freq) / p;
+
+            // Controllo congruenza didattica: n deve essere strettamente minore di n0
+            if (n >= n0 || n <= 0) {
+                errorAlert.style.display = 'block';
+                resS.innerText = "N/A";
+                return;
+            } else {
+                errorAlert.style.display = 'none';
+            }
+
+            // 2. Scorrimento s (%)
+            const s = ((n0 - n) / n0) * 100;
+
+            // 3. Potenza Elettrica Assorbita P1 (kW)
+            const P1_kW = Pn_kW / eta;
+
+            // 4. Corrente Nominale In (A) -> P1 in Watt / (sqrt(3) * Vn * cosfi)
+            const P1_W = P1_kW * 1000;
+            const In = P1_W / (Math.sqrt(3) * Vn * cosfi);
+
+            // 5. Coppia Nominale Resa Cn (Nm)
+            // Formula pratica: Cn = (9550 * Pn_kW) / n  oppure  Pn_W / omega (dove omega = 2*pi*n/60)
+            const omega = (2 * Math.PI * n) / 60;
+            const Pn_W = Pn_kW * 1000;
+            const Cn = Pn_W / omega;
+
+            // Aggiornamento DOM con formattazione adeguata
+            resN0.innerHTML = `${Math.round(n0)} <span style="font-size:0.8rem">g/min</span>`;
+            resS.innerHTML = `${s.toFixed(2)} <span style="font-size:0.8rem">%</span>`;
+            resP1.innerHTML = `${P1_kW.toFixed(2)} <span style="font-size:0.8rem">kW</span>`;
+            resIn.innerHTML = `${In.toFixed(2)} <span style="font-size:0.8rem">A</span>`;
+            resCn.innerHTML = `${Cn.toFixed(2)} <span style="font-size:0.8rem">Nm</span>`;
+        }
+
+        // Applicazione dei Preset Rapidi
+        function applyPreset(Pn, Vn, freq, p, n, eta, cosfi) {
+            inputPn.value = Pn;
+            inputVn.value = Vn;
+            inputFreq.value = freq;
+            selectP.value = p;
+            inputN.value = n;
+            inputEta.value = eta;
+            inputCosfi.value = cosfi;
+            calculateMAT();
+        }
+
+        // Ascolto Eventi Input per Calcolo Immediato
+        const inputs = [inputPn, inputVn, inputFreq, selectP, inputN, inputEta, inputCosfi];
+        inputs.forEach(input => {
+            input.addEventListener('input', calculateMAT);
+            input.addEventListener('change', calculateMAT);
+        });
+
+        // Esegui il calcolo iniziale all'avvio
+        window.addEventListener('DOMContentLoaded', calculateMAT);
+
+        /* ==========================================================================
+           2. CONFIGURAZIONE PWA (Progressive Web App Offline & Installabile)
+           ========================================================================== */
+
+        // Generazione dinamica del Manifest PWA in Data URI per evitare file esterni
+        const manifestData = {
+            "name": "Calcolatore MAT TPSEE",
+            "short_name": "MAT Calc",
+            "start_url": ".",
+            "display": "standalone",
+            "background_color": "#F8FAFC",
+            "theme_color": "#1E3A8A",
+            "icons": [
+                {
+                    "src": "icona.png",
+                    "sizes": "192x192",
+                    "type": "image/png"
+                },
+                {
+                    "src": "icona.png",
+                    "sizes": "512x512",
+                    "type": "image/png"
+                }
+            ]
+        };
+        
+        const manifestBlob = new Blob([JSON.stringify(manifestData)], {type: 'application/json'});
+        document.getElementById('manifest-placeholder').setAttribute('href', URL.createObjectURL(manifestBlob));
+
+        // Gestione Installazione PWA
+        let deferredPrompt;
+        const installBtn = document.getElementById('pwa-install-btn');
+
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+            installBtn.style.display = 'block';
+        });
+
+        installBtn.addEventListener('click', () => {
+            if (deferredPrompt) {
+                deferredPrompt.prompt();
+                deferredPrompt.userChoice.then((choiceResult) => {
+                    if (choiceResult.outcome === 'accepted') {
+                        installBtn.style.display = 'none';
+                    }
+                    deferredPrompt = null;
+                });
+            }
+        });
+
+        // Registrazione Service Worker in-line per supporto completamente offline
+        if ('serviceWorker' in navigator) {
+            const swCode = `
+                const CACHE_NAME = 'mat-tpsee-v1';
+                self.addEventListener('install', (e) => {
+                    e.waitUntil(
+                        caches.open(CACHE_NAME).then((cache) => {
+                            return cache.addAll(['./']);
+                        })
+                    );
+                });
+                self.addEventListener('fetch', (e) => {
+                    e.respondWith(
+                        caches.match(e.request).then((response) => {
+                            return response || fetch(e.request);
+                        })
+                    );
+                });
+            `;
+            const swBlob = new Blob([swCode], { type: 'text/javascript' });
+            const swUrl = URL.createObjectURL(swBlob);
+            
+            navigator.serviceWorker.register(swUrl).catch(() => {
+                // Silenzioso in ambiente di sviluppo locale se bloccato da blob URL
+            });
+        }
+    </script>
+</body>
+</html>
